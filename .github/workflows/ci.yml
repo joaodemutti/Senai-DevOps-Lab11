@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [master]
+    branches: [main, dev]
   workflow_dispatch:
 
 jobs:
@@ -15,7 +15,13 @@ jobs:
 
   Deploy:
     needs: Build
+    if: github.ref_name == 'main' || github.ref_name == 'dev'
     runs-on: ubuntu-latest
+    # main -> produção (porta 80) | dev -> desenvolvimento (porta 8080)
+    environment: ${{ github.ref_name == 'main' && 'producao' || 'desenvolvimento' }}
+    env:
+      APP: ${{ github.ref_name == 'main' && 'onepage-prod' || 'onepage-dev' }}
+      PORT: ${{ github.ref_name == 'main' && '80' || '8080' }}
     steps:
       - uses: actions/checkout@v4
       - name: Copia arquivos para a EC2
@@ -25,7 +31,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           source: "index.html,Dockerfile"
-          target: "~/Senai-DevOps-Lab11"
+          target: "~/${{ env.APP }}"
       - name: Deploy na EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -33,7 +39,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd ~/Senai-DevOps-Lab11
-            sudo docker build -t onepage .
-            sudo docker rm -f onepage || true
-            sudo docker run -d --name onepage -p 80:80 onepage
+            cd ~/${{ env.APP }}
+            sudo docker build -t ${{ env.APP }} .
+            sudo docker rm -f ${{ env.APP }} || true
+            sudo docker run -d --name ${{ env.APP }} -p ${{ env.PORT }}:80 ${{ env.APP }}
