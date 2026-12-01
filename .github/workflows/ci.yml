@@ -2,7 +2,7 @@ name: CI/CD
 
 on:
   push:
-    branches: [main, dev]
+    branches: [master, slave]
   workflow_dispatch:
 
 jobs:
@@ -15,13 +15,13 @@ jobs:
 
   Deploy:
     needs: Build
-    if: github.ref_name == 'main' || github.ref_name == 'dev'
+    if: github.ref_name == 'master' || github.ref_name == 'slave'
     runs-on: ubuntu-latest
-    # main -> produção (porta 80) | dev -> desenvolvimento (porta 8080)
-    environment: ${{ github.ref_name == 'main' && 'producao' || 'desenvolvimento' }}
+    # master -> produção (porta 80) | slave -> desenvolvimento (porta 8080)
+    environment: ${{ github.ref_name == 'master' && 'producao' || 'desenvolvimento' }}
     env:
-      APP: ${{ github.ref_name == 'main' && 'onepage-prod' || 'onepage-dev' }}
-      PORT: ${{ github.ref_name == 'main' && '80' || '8080' }}
+      APP: ${{ github.ref_name == 'master' && 'onepage-prod' || 'onepage-dev' }}
+      PORT: ${{ github.ref_name == 'master' && '80' || '8080' }}
     steps:
       - uses: actions/checkout@v4
       - name: Copia arquivos para a EC2
