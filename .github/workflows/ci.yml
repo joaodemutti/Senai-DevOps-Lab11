@@ -29,7 +29,7 @@ jobs:
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_PASSWORD }}
           source: "index.html,Dockerfile"
           target: "~/${{ env.APP }}"
       - name: Deploy na EC2
@@ -37,7 +37,7 @@ jobs:
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
-          key: ${{ secrets.EC2_SSH_KEY }}
+          key: ${{ secrets.EC2_PASSWORD }}
           script: |
             cd ~/${{ env.APP }}
             sudo docker build -t ${{ env.APP }} .
