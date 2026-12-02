@@ -43,4 +43,4 @@ jobs:
             cd ~/${{ env.APP }}
             sudo docker build -t ${{ env.APP }} .
             sudo docker rm -f ${{ env.APP }} || true
-            sudo docker run -d --name ${{ env.APP }} -p ${{ env.PORT }}:80 ${{ env.APP }}
+            sudo docker run -d --restart always --name ${{ env.APP }} -p ${{ env.PORT }}:80 ${{ env.APP }}
